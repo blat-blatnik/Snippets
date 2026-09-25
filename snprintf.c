@@ -510,7 +510,7 @@ static int bb_vsnprintf(char dst[], int max, const char* fmt, va_list args) {
 						// Append fraction.
 						// Precision 0 means no '.' unless the '#' flag was specified.
 						if (prec > 0 || hash) {
-							if (write < max) dst[write++] = '.';
+							if (write < max_write) dst[write++] = '.';
 							const char* digits = specifier == 'A' ? "0123456789ABCDEF" : "0123456789abcdef";
 							for (int shift = 4 * (prec - 1); shift >= 0 && write < max_write; shift -= 4)
 								dst[write++] = digits[(fraction >> shift) & 0xF];
@@ -521,8 +521,8 @@ static int bb_vsnprintf(char dst[], int max, const char* fmt, va_list args) {
 						}
 						
 						// Append the exponent separator p.
-						if (write < max) dst[write++] = specifier == 'A' ? 'P' : 'p';
-						if (write < max) dst[write++] = exp2 >= 0 ? '+' : '-';
+						if (write < max_write) dst[write++] = specifier == 'A' ? 'P' : 'p';
+						if (write < max_write) dst[write++] = exp2 >= 0 ? '+' : '-';
 						
 						// Append exponent in reverse order.
 						unsigned int u = exp2 >= 0 ? exp2 : -exp2;
