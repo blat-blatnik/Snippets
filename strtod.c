@@ -157,7 +157,7 @@ static double bb_strtod(const char* str, char** end) {
 				// Assemble the float.
 				unsigned long long exp = (unsigned long long)(exponent + 1023);
 				union { unsigned long long u; double f; } fu = { (exp << 52) | (digits & 0xFFFFFFFFFFFFF) };
-				return fu.f;
+				result = fu.f;
 			} else {
 				// Adjust exponent to account for leading zeros and truncated digits.
 				exponent += num_truncated_digits_before_dot;
@@ -319,6 +319,6 @@ int main(void) {
 	printf("%a\n", bb_strtod("0x1FFFFFFFFFFFFF00.0p+963", NULL));
 	printf("%a\n", bb_strtod("0x1FFFFFFFFFFFFF000.0p+959", NULL));
 	printf("%a\n", bb_strtod("0x1FFFFFFFFFFFFF0000.0p+955", NULL));
-	printf("%a\n", bb_strtod("0x123.456p+78", NULL));
+	printf("%a\n", bb_strtod("+0x123.456p+78", NULL));
+	printf("%a\n", bb_strtod("-0x123.456p+78", NULL));
 }
-
