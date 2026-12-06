@@ -271,6 +271,16 @@ static int bb_vsnprintf(char dst[], int max, const char* fmt, va_list args) {
 						int num_leading_zeros = precision - reverse_length;
 						for (int i = 0; i < num_leading_zeros && write < max_write; i++)
 							dst[write++] = '0';
+
+						// Pad with leading 0s to fill up width.
+						if (zero && !minus) {
+							int end = start + width - reverse_length;
+							if (end > max_write)
+								end = max_write;
+							while (write < end)
+								dst[write++] = '0';
+							width = 0; // Consume width.
+						}
 						
 						// Append the number in correct order.
 						for (int i = reverse_length - 1; i >= 0 && write < max_write; i--)
@@ -562,7 +572,7 @@ static int bb_vsnprintf(char dst[], int max, const char* fmt, va_list args) {
 			int written = write - start;
 			int pad = width - written;
 			if (minus) { // Left-justify (padding on the right).
-				for (int i = 0; i < pad && write < max_write; ++i)
+				for (int i = 0; i < pad && write < max_write; i++)
 					dst[write++] = padding;
 			}
 			else if (pad > 0) { // Right-justify (padding on the left).
@@ -576,11 +586,11 @@ static int bb_vsnprintf(char dst[], int max, const char* fmt, va_list args) {
 				int shift = written;
 				if (shift > max_write - start - pad)
 					shift = max_write - start - pad;
-				for (int i = shift; i >= 0; --i)
+				for (int i = shift; i >= 0; i--)
 					dst[start + pad + i] = dst[start + i];
 
 				// Now put in padding.
-				for (int i = 0; i < pad && start + i < max_write; ++i)
+				for (int i = 0; i < pad && start + i < max_write; i++)
 					dst[start + i] = padding;
 				
 				write += pad;
@@ -805,7 +815,9 @@ int main(void) {
 	bb_printf("%-12s", "123456");
 	bb_printf("%-012s", "123456");
 	bb_printf("%05d", 123);
-	
+	bb_printf("%05d", -1);
+	bb_printf("%5d", -1);
+
 	// Make sure theres no buffer overflows.
 	char buf[5];
 	assert(bb_snprintf(buf, sizeof buf, "123456789") == 4 && strcmp(buf, "1234") == 0);
