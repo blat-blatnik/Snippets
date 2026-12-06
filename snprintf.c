@@ -57,15 +57,16 @@ static int bb_vsnprintf(char dst[], int max, const char* fmt, va_list args) {
 			if (*fmt == '*') {
 				fmt++;
 				width = va_arg(args, int);
-				if (width < 0)
-					width = 0;
+				if (width < 0) {
+					minus = true;
+					width = width == INT_MIN ? INT_MAX : -width;
+				}
 			}
 			else if (*fmt >= '1' && *fmt <= '9') {
 				unsigned u = 0;
 				do {
 					unsigned prev = u;
-					u *= 10;
-					u += *fmt++ - '0';
+					u = u * 10 + (*fmt++ - '0');
 					if (prev && u <= prev) u = UINT_MAX;
 				} while (*fmt >= '0' && *fmt <= '9');
 				if (u > INT_MAX) u = INT_MAX;
@@ -85,8 +86,7 @@ static int bb_vsnprintf(char dst[], int max, const char* fmt, va_list args) {
 					unsigned u = 0;
 					do {
 						unsigned prev = u;
-						u *= 10;
-						u += *fmt++ - '0';
+						u = u * 10 + (*fmt++ - '0');
 						if (prev && u <= prev) u = UINT_MAX;
 					} while (*fmt >= '0' && *fmt <= '9');
 					if (u > INT_MAX) u = INT_MAX;
@@ -540,8 +540,8 @@ static int bb_vsnprintf(char dst[], int max, const char* fmt, va_list args) {
 				} break;
 				case 'n': {
 					if (length == none) *va_arg(args, int*) = write;
-					else if (length == hh) *va_arg(args, signed char*) = (signed char)(write < -128 ? -128 : write > +127 ? +127 : write);
-					else if (length == h) *va_arg(args, short*) = (short)(write < -32768 ? -32768 : write > +32767 ? +32767 : write);
+					else if (length == hh) *va_arg(args, signed char*) = (signed char)(write > +127 ? +127 : write);
+					else if (length == h) *va_arg(args, short*) = (short)(write > +32767 ? +32767 : write);
 					else if (length == l) *va_arg(args, long*) = write;
 					else if (length == ll) *va_arg(args, long long*) = write;
 					else if (length == t) *va_arg(args, ptrdiff_t*) = write;
