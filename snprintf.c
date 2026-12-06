@@ -309,6 +309,7 @@ static int bb_vsnprintf(char dst[], int max, const char* fmt, va_list args) {
 							if (write < max_write) dst[write++] = 'A';
 							if (write < max_write) dst[write++] = 'N';
 						}
+						zero = false; // Ignore 0 flag on NaN.
 						break;
 					}
 					
@@ -328,6 +329,7 @@ static int bb_vsnprintf(char dst[], int max, const char* fmt, va_list args) {
 							if (write < max_write) dst[write++] = 'N';
 							if (write < max_write) dst[write++] = 'F';
 						}
+						zero = false; // Ignore 0 flag on infinity.
 						break;
 					}
 
